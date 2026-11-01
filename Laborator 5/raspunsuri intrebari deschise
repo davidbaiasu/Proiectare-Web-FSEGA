@@ -1,0 +1,60 @@
+T3.1:
+SELECT * FROM participanti
+WHERE oras IN ("ClujNapoca", "Iasi")
+ORDER BY email;
+
+T3.2:
+SELECT * FROM participanti
+WHERE varsta BETWEEN 20 AND 22;
+
+T3.3:
+SELECT * FROM participanti
+WHERE observatii is NULL;
+
+T4.1:
+SELECT COUNT(*) FROM participanti
+WHERE limbaje LIKE '%PHP%';
+
+T4.2:
+SELECT gen, COUNT(*) AS numar_pe_gen FROM participanti
+GROUP BY gen;
+
+T4.3:
+SELECT oras FROM participanti
+GROUP BY oras
+HAVING COUNT(*) >= 2;
+
+T4.4:
+CREATE TABLE participant_limbaj (
+	id_participant INT FOREIGN KEY(id_participant),
+    id_limbaj INT FOREIGN KEY(id_limbaj)
+)
+
+
+T5.1:
+UPDATE participanti
+SET newsletter = 0
+WHERE oras LIKE '%Iasi%';
+
+T5.2:
+DELETE FROM participanti
+WHERE varsta < 20;
+
+T7.1:
+http://localhost/laborator5/07b.php?nume=Marius
+
+T7.3:
+http://localhost/laborator5/07b.php?nume=David+Alin
+
+T8.3:
+1) Ni se afiseaza o alerta in pagina, deci se ruleaza script-ul JS dat in input
+2) Cu ajutorul htmlspecialchars($str), nu se ruleaza script-ul, deci suntem mai in siguranta
+
+T9.2:
+Ne demonstreaza ca in cazul in care folosim _GET, utilizatorii pot trimite
+orice prin intermediul query strings
+
+T9.3:
+Acest lucru demonstreaza faptul ca in cazul in care se foloseste metoda _GET, utilizatorul
+poate manipula datele de input pentru a accesa date la care in mod normal nu are avea acces,
+doar prin simpla modificare a query string-ului trimis catre .php.
