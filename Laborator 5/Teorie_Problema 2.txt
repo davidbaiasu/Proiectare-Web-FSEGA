@@ -1,0 +1,1 @@
+Pentru destinații am folosit un select. În formular se trimite doar ce a ales utilizatorul. Prețurile și toate calculele rămân strict pe server, ca utilizatorul să nu le poată modifica din browser.

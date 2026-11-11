@@ -1,0 +1,171 @@
+T1.1:
+ALTER TABLE `participanti` ADD `telefon` VARCHAR(20) NULL DEFAULT NULL AFTER `inscris_la`;
+
+T1.2:
+varsta e număr, ca MySQL să poată compara, sorta și face calcule corect. Tipul numeric respinge și valorile care nu sunt vârste: text, negative, peste 255. Ca text, „9” ar fi sortat după „21”, iar „abc” ar fi acceptat.
+
+T2.1:
+INSERT INTO participanti (nume, prenume, email, varsta, gen, oras, limbaje, cursuri, observatii, newsletter)
+VALUES
+('Georgescu','Mihai','mihai@example.com',24,'M','Brasov','PHP,Python','BD','Lucrez full-time',1),
+('Stan','Ioana','ioana@example.com',20,'F','Iasi',NULL,'Web',NULL,0),
+('Rusu','Alex','alex@example.com',22,'N','Cluj-Napoca','JS,SQL','Web,Mobile','Vreau certificat',1);
+
+T2.2:
+ Warning: #1264 Out of range value for column 'varsta' at row 1 
+
+Coloana e TINYINT UNSIGNED, deci acceptă doar valori între 0 și 255. Un număr negativ nu are loc în ea
+
+T2.3:
+ Warning: #1265 Data truncated for column 'gen' at row 1 
+Restricția vine din tipul ENUM('M','F','N'): coloana acceptă doar valorile din listă.
+
+T3.1:
+SELECT * FROM participanti
+WHERE oras IN ("ClujNapoca", "Iasi")
+ORDER BY email;
+
+T3.2:
+SELECT * FROM participanti
+WHERE varsta BETWEEN 20 AND 22;
+
+T3.3:
+SELECT * FROM participanti
+WHERE observatii is NULL;
+
+T4.1:
+SELECT COUNT(*) FROM participanti
+WHERE limbaje LIKE '%PHP%';
+
+SELECT COUNT(*) AS stiu_js FROM participanti WHERE limbaje LIKE '%JS%';
+
+T4.2:
+SELECT gen, COUNT(*) AS numar_pe_gen FROM participanti
+GROUP BY gen;
+
+T4.3:
+SELECT oras FROM participanti
+GROUP BY oras
+HAVING COUNT(*) >= 2;
+
+T4.4:
+CREATE TABLE participant_limbaj (
+    id_participant INT NOT NULL,
+    limbaj VARCHAR(30) NOT NULL,
+    PRIMARY KEY (id_participant, limbaj),
+    FOREIGN KEY (id_participant) REFERENCES participanti(id) ON DELETE CASCADE
+) ENGINE=InnoDB;
+
+
+T5.1:
+UPDATE participanti
+SET newsletter = 0
+WHERE oras LIKE '%Iasi%';
+
+T5.2:
+SELECT * FROM participanti WHERE varsta < 20;
+MySQL a returnat un set de rezultate gol (adică zero rânduri).
+
+DELETE FROM participanti
+WHERE varsta < 20;
+
+T5.3:
+SELECT COUNT(*) FROM inscrieri.participanti;
+//output: 6
+
+SELECT COUNT(*) FROM inscrieri_copie.participanti;
+//output: 6
+
+CHECKSUM TABLE inscrieri.participanti, inscrieri_copie.participanti;
+//output: inscrieri.participanti       2422770191
+          inscrieri_copie.participanti 2422770191
+
+T6.2:
+Fără name, câmpul nu se trimite deloc. print_r($_POST) arată doar celelalte câmpuri,iar pagina B spune „Nu ai completat numele.”, deși am scris un nume.
+
+T6.3:
+E string, nu int, HTTP transmite totul ca text. type="number" schimbă doar controlul din browser. Dacă câmpul e gol, apare string(0) "".
+
+	
+T7.1:
+http://localhost/laborator5/07b.php?nume=Marius
+
+T7.2:
+$_REQUEST conține $_GET și $_POST combinate, adică toate datele primite, indiferent de metodă. E comod, dar nu știi de unde a venit o valoarea.
+
+T7.3:
+http://localhost/laborator5/07b.php?nume=David+Alin
+
+T8.1:
+<ul>
+<?php foreach (explode("\n", $obs) as $rand): ?>
+    <?php if (trim($rand) !== ''): ?>
+        <li><?= htmlspecialchars(trim($rand)) ?></li>
+    <?php endif; ?>
+<?php endforeach; ?>
+</ul>
+
+T8.3:
+1) Ni se afiseaza o alerta in pagina, deci se ruleaza script-ul JS dat in input
+2) Cu ajutorul htmlspecialchars($str), nu se ruleaza script-ul, deci suntem mai in siguranta
+
+T9.2:
+Ne demonstreaza ca in cazul in care folosim _GET, utilizatorii pot trimite
+orice prin intermediul query strings
+
+T9.3:
+Acest lucru demonstreaza faptul ca in cazul in care se foloseste metoda _GET, utilizatorul
+poate manipula datele de input pentru a accesa date la care in mod normal nu are avea acces,
+doar prin simpla modificare a query string-ului trimis catre .php.
+
+T10.3:
+<input type="hidden" name="newsletter" value="0">
+<input type="checkbox" name="newsletter" value="1"> Vreau newsletter
+
+câmpul ascuns se trimite întotdeauna. Când checkbox-ul e bifat, se trimit două valori cu același nume, iar PHP o păstrează pe ultima (1), pentru că checkbox-ul e scris după hidden. Dacă 10b.php testează în continuare cu isset(), rezultatul va fi mereu 1
+
+T11.4:
+Cu name="limbaje" ,fără [], fiecare valoare cu același nume o suprascrie pe precedenta în $_POST. Cu [], PHP le adaugă pe rând într-un tablou.
+
+T12.3:
+12b.php?oras=Paris&judet=CJ → „valoare neacceptată: Paris”. in_array($oras, $orase, true) nu găsește „Paris” în lista albă
+
+T13.3:
+13a_checkbox.html trimite tot cursuri[] cu aceleași value. 13b.php funcționează fără nicio modificare. Asta demonstrează că PHP nu vede controlul, ci doar perechi nume–valoare: select multiple și grupul de checkbox-uri produc exact același tablou.
+
+T14.1:
+Prevenire:
+Din formular se trimit doar id_produs și cantitate, niciodată prețul.
+Pe server, prețul se citește din baza de date (sau dintr-un tablou din cod) după id_produs.
+id_produs și cantitatea se validează (id existent, cantitate întreagă în interval)
+
+T14.3:
+14b.php?actiune=adauga&pret=199.99&cantitate=-5. Fără validarea de la T14.2, rezultatul e „-5 × 199.99 = -999.95 lei”, adică un coș cu valoare negativă. Cu validare apare mesajul de eroare. Concluzie: min="1" e doar o comoditate pentru utilizator, în browser. Se ocolește în câteva secunde, deci validarea reală se face pe server.
+
+T15.4:
+Cu toate câmpurile goale apar 8 erori: nume, prenume, email, telefon, vârstă, gen, oraș, limbaje. Sunt corecte, pentru că fiecare câmp obligatoriu chiar lipsește. Sunt utile, pentru că utilizatorul le vede pe toate odată. Un singur mesaj e imperfect: „Vârsta trebuie să fie număr” pentru un câmp gol. Mai clar ar fi „Vârsta lipsește”.
+
+T16.4:
+Avantaje: o singură listă de câmpuri și o singură listă albă, repopulare ușoară la eroare și o singură pagină de întreținut. Dezavantaj: fișierul amestecă logica și afișarea și devine lung. Fără POST–Redirect–GET, F5 după trimitere retrimite datele.
+
+
+T17.2:
+Rezultatul e identic cu SELECT oras, COUNT(*) FROM participanti GROUP BY oras. Tabloul asociativ $nr[$oras]++ face „de mână”, în PHP, exact ce face GROUP BY în MySQL. Când datele sunt în baza de date, e mai eficient să lași SQL să grupeze.
+
+T18.4:
+Array ( [elev] => Array (
+    [0] => Array ( [nume] => Ana [nota] => 8 )
+    [1] => Array ( [nume] => Ion [nota] => 10 ) ... ) )
+Primim direct un tablou bidimensional, cu numele și nota grupate pe același rând. E mai robust decât două tablouri paralele: dacă un câmp lipsește sau ordinea se strică, perechea nume–notă rămâne corectă. Cu nume[] / nota[], indicii s-ar decala.
+
+T19.3:
+Warning: session_start(): Session cannot be started after headers have already been sent in ...\19d.php on line 2
+
+spațiul e trimis browserului ca output. Odată cu primul octet de output pleacă și antetele HTTP, iar session_start() trebuie să adauge antetul Set-Cookie: PHPSESSID.
+Reparație: ștergem spațiul, ca <?php să fie primul lucru din fișier. 
+
+T20.4:
+Un link (GET) care șterge poate fi apasat de oricine sau orice: un robot care indexează pagina, preîncărcarea din browser, un link trimis cuiva. GET trebuie doar să citească. Ștergerea modifică date, deci se face prin POST, dintr-un buton de formular.
+
+
+

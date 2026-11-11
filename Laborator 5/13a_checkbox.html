@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="ro">
+
+<head>
+    <meta charset="utf-8">
+</head>
+
+<body>
+    <!-- T13.3: grup de checkbox-uri care trimite EXACT aceleasi date ca select multiple.
+         13b.php nu a fost modificat deloc. -->
+    <form action="13b.php" method="post">
+        <fieldset>
+            <legend>Cursuri dorite</legend>
+            <label><input type="checkbox" name="cursuri[]" value="Web"> Tehnologii Web</label><br>
+            <label><input type="checkbox" name="cursuri[]" value="BD"> Baze de date</label><br>
+            <label><input type="checkbox" name="cursuri[]" value="Mobile"> Programare mobilă</label><br>
+            <label><input type="checkbox" name="cursuri[]" value="AI"> Inteligență artificială</label><br>
+            <label><input type="checkbox" name="cursuri[]" value="Retele"> Rețele</label>
+        </fieldset>
+        <br><button>Trimite</button>
+    </form>
+</body>
+
+</html>
