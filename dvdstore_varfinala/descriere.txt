@@ -1,0 +1,46 @@
+DVD STORE - Aplicatie PHP cu Admin + Magazin Virtual
+
+INSTALARE
+1. Se copiaza folderul dvdstore in folderul www (WAMP) sau htdocs (XAMPP).
+2. In phpMyAdmin se importa fisierul magazin2.sql (tab Import).
+   Se creeaza baza de date magazin2 cu tabelele:
+   - admins   - conturile de administrator
+   - users    - conturile clientilor
+   - products - produsele (administrate de admin)
+   - tbl_cart - produsele puse in cos de clienti (product_id, quantity, id_member)
+3. Conectarea se face cu utilizatorul root fara parola (connect_db_admin.php si connect_db_user.php).
+
+
+PAGINA DE ADMIN
+Adresa: http://localhost/dvdstore/admin/login_admin.php
+
+1. register_admin.php - adminul isi face cont (username si parola).
+2. login_admin.php - adminul se conecteaza.
+3. admin_home.php - zona principala: tabel cu toate produsele.
+4. admin_add_product.php - link "Add product": se completeaza nume, imagine,
+   descriere, pret, cantitate si categorie.
+5. admin_edit_product.php - link "Edit" din tabel: se modifica datele produsului.
+6. admin_delete_product.php - link "Delete" din tabel: se cere confirmare, apoi se sterge.
+7. logout_admin.php - delogare.
+
+
+PAGINA DE MAGAZIN
+Adresa: http://localhost/dvdstore/user/index.php
+
+1. index.php - pagina cu categorii de produse (Horror, Comedy, Action).
+2. products.php - produsele din categoria aleasa.
+3. product.php - pagina produsului: imagine, descriere, pret, cantitate
+   si butonul "Add to cart".
+4. Daca utilizatorul nu este logat, la "Add to cart" este trimis la login.php,
+   iar de acolo isi poate crea cont prin register.php.
+   Dupa autentificare, produsul ales este pus automat in tabelul tbl_cart,
+   impreuna cu cantitatea si id-ul utilizatorului.
+5. cart.php - cosul de cumparaturi, unde utilizatorul poate:
+   - actualiza cantitatea (campul de cantitate + Update; 0 sterge produsul)
+   - sterge un singur produs (Delete)
+   - goli tot cosul (Clear Cart)
+   - continua cumparaturile (Continue Shopping)
+   - se deloga (Logout - logout.php)
+
+Imaginile produselor se pun in folderul user/images, cu numele scris
+in campul "Imagine" al produsului (ex: diehard.jpg).
