@@ -33,6 +33,17 @@
             <input type="number" name="quantity" value="{{ old('quantity', $product->quantity) }}" required>
         </div>
 
+        <div>
+            <label>Category:</label><br>
+            <select name="category_id" required>
+               @foreach ($categories as $category)
+                <option value="{{ $category->id }}" {{ $product->category_id == $category->id ? 'selected' : '' }}>
+                  {{ $category->name }}
+                </option>
+              @endforeach
+            </select>
+        </div>
+
         <br>
         <button type="submit">Update Product</button>
         <a href="{{ route('products.index') }}">Cancel</a>

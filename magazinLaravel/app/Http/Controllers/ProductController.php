@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Product;
 use Illuminate\Http\Request;
+use App\Models\Category;
 
 class ProductController extends Controller
 {
@@ -13,7 +14,8 @@ class ProductController extends Controller
     }
 
     public function create(){
-        return view('create');
+        $categories = Category::orderBy('name')->get();
+        return view('create', compact('categories'));
     }
 
     public function store(Request $request){
@@ -21,6 +23,7 @@ class ProductController extends Controller
             'name' => 'required|string|max:255',
             'price' => 'required|numeric|min:0',
             'quantity' => 'required|integer|min:0',
+            'category_id' => 'required|exists:categories,id',
         ]);
 
         Product::create($validated);
@@ -29,7 +32,8 @@ class ProductController extends Controller
     }
 
     public function edit(Product $product){
-        return view('edit', compact('product'));
+        $categories = Category::orderBy('name')->get();
+        return view('edit', compact('product', 'categories'));
     }
 
     public function update(Request $request, Product $product){
@@ -37,6 +41,7 @@ class ProductController extends Controller
             'name' => 'required|string|max:255',
             'price' => 'required|numeric|min:0',
             'quantity' => 'required|integer|min:0',
+            'category_id' => 'required|exists:categories,id',
         ]);
 
         $product->update($validated);
