@@ -1,11 +1,11 @@
 -- phpMyAdmin SQL Dump
--- version 5.2.1
+-- version 5.2.3
 -- https://www.phpmyadmin.net/
 --
--- Gazdă: 127.0.0.1
--- Timp de generare: dec. 15, 2026 la 02:09 PM
--- Versiune server: 10.4.32-MariaDB
--- Versiune PHP: 8.2.12
+-- Gazdă: 127.0.0.1:3306
+-- Timp de generare: dec. 15, 2026 la 03:39 PM
+-- Versiune server: 8.4.7
+-- Versiune PHP: 8.3.28
 
 SET SQL_MODE = "NO_AUTO_VALUE_ON_ZERO";
 START TRANSACTION;
@@ -24,23 +24,52 @@ SET time_zone = "+00:00";
 -- --------------------------------------------------------
 
 --
+-- Structură tabel pentru tabel `categories`
+--
+
+DROP TABLE IF EXISTS `categories`;
+CREATE TABLE IF NOT EXISTS `categories` (
+  `id` int NOT NULL AUTO_INCREMENT,
+  `name` varchar(50) COLLATE utf8mb4_general_ci NOT NULL,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `name` (`name`)
+) ENGINE=InnoDB AUTO_INCREMENT=4 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+--
+-- Eliminarea datelor din tabel `categories`
+--
+
+INSERT INTO `categories` (`id`, `name`) VALUES
+(1, 'Alimente'),
+(2, 'Băuturi'),
+(3, 'Dulciuri');
+
+-- --------------------------------------------------------
+
+--
 -- Structură tabel pentru tabel `products`
 --
 
-CREATE TABLE `products` (
-  `id` int(11) NOT NULL,
-  `name` varchar(20) NOT NULL,
-  `price` int(11) NOT NULL,
-  `quantity` int(11) NOT NULL DEFAULT 0
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+DROP TABLE IF EXISTS `products`;
+CREATE TABLE IF NOT EXISTS `products` (
+  `id` int NOT NULL AUTO_INCREMENT,
+  `name` varchar(20) COLLATE utf8mb4_general_ci NOT NULL,
+  `price` int NOT NULL,
+  `quantity` int NOT NULL DEFAULT '0',
+  `category_id` int DEFAULT NULL,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `name` (`name`),
+  KEY `fk_products_category` (`category_id`)
+) ENGINE=InnoDB AUTO_INCREMENT=5 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 --
 -- Eliminarea datelor din tabel `products`
 --
 
-INSERT INTO `products` (`id`, `name`, `price`, `quantity`) VALUES
-(1, 'Branza', 4, 2),
-(2, 'Paine', 10, 7);
+INSERT INTO `products` (`id`, `name`, `price`, `quantity`, `category_id`) VALUES
+(1, 'Branza', 4, 2, 1),
+(2, 'Paine', 10, 7, 1),
+(4, 'bomboane', 5, 50, 3);
 
 -- --------------------------------------------------------
 
@@ -48,12 +77,15 @@ INSERT INTO `products` (`id`, `name`, `price`, `quantity`) VALUES
 -- Structură tabel pentru tabel `users`
 --
 
-CREATE TABLE `users` (
-  `id` int(11) NOT NULL,
-  `name` varchar(20) NOT NULL,
-  `password` varchar(255) NOT NULL,
-  `role` enum('client','admin') NOT NULL
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+DROP TABLE IF EXISTS `users`;
+CREATE TABLE IF NOT EXISTS `users` (
+  `id` int NOT NULL AUTO_INCREMENT,
+  `name` varchar(20) COLLATE utf8mb4_general_ci NOT NULL,
+  `password` varchar(255) COLLATE utf8mb4_general_ci NOT NULL,
+  `role` enum('client','admin') COLLATE utf8mb4_general_ci NOT NULL,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `name` (`name`)
+) ENGINE=InnoDB AUTO_INCREMENT=4 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 --
 -- Eliminarea datelor din tabel `users`
@@ -61,41 +93,18 @@ CREATE TABLE `users` (
 
 INSERT INTO `users` (`id`, `name`, `password`, `role`) VALUES
 (1, 'David', '$2y$12$yM0qszluzVVWkIyWG8q6JuIZljopwQiJZKDDJoUIsX/gyZiH5E7x6', 'admin'),
-(2, 'Radu', '$2y$12$b0rt2vvZYMW8B/sCrXCpeO3C74GJwjT16F/gpFg7huEs87kCjhMCO', 'admin');
+(2, 'Radu', '$2y$12$b0rt2vvZYMW8B/sCrXCpeO3C74GJwjT16F/gpFg7huEs87kCjhMCO', 'admin'),
+(3, 'Andreea', '$2y$12$6IjiPgFK57D4EUJRGcukN.JX.BW8udJ0LyMAfWwJlNNsAda7FQfHK', 'admin');
 
 --
--- Indexuri pentru tabele eliminate
+-- Constrângeri pentru tabele eliminate
 --
 
 --
--- Indexuri pentru tabele `products`
+-- Constrângeri pentru tabele `products`
 --
 ALTER TABLE `products`
-  ADD PRIMARY KEY (`id`),
-  ADD UNIQUE KEY `name` (`name`);
-
---
--- Indexuri pentru tabele `users`
---
-ALTER TABLE `users`
-  ADD PRIMARY KEY (`id`),
-  ADD UNIQUE KEY `name` (`name`);
-
---
--- AUTO_INCREMENT pentru tabele eliminate
---
-
---
--- AUTO_INCREMENT pentru tabele `products`
---
-ALTER TABLE `products`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=4;
-
---
--- AUTO_INCREMENT pentru tabele `users`
---
-ALTER TABLE `users`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=3;
+  ADD CONSTRAINT `fk_products_category` FOREIGN KEY (`category_id`) REFERENCES `categories` (`id`) ON DELETE SET NULL;
 COMMIT;
 
 /*!40101 SET CHARACTER_SET_CLIENT=@OLD_CHARACTER_SET_CLIENT */;
