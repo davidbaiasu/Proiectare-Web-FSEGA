@@ -3,11 +3,10 @@
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\ProductController;
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\ShopController;
+use App\Http\Controllers\ClientAuthController;
 
-Route::get('/', function () {
-    return redirect()->route('products.index');
-});
-
+// ===== ADMIN =====
 Route::middleware('guest')->group(function () {
     Route::get('/register', [AuthController::class, 'showRegister'])->name('register');
     Route::post('/register', [AuthController::class, 'register']);
@@ -19,4 +18,22 @@ Route::middleware('guest')->group(function () {
 Route::middleware('auth')->group(function () {
     Route::resource('products', ProductController::class)->except(['show']);
     Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
+});
+
+// ===== MAGAZIN  =====
+Route::get('/', [ShopController::class, 'categories'])->name('user.shop.categories');
+Route::get('/category/{id}', [ShopController::class, 'category'])->name('user.shop.category');
+Route::get('/product/{id}', [ShopController::class, 'show'])->name('user.shop.product');
+
+
+Route::middleware('guest')->group(function () {
+    Route::get('/user/register', [ClientAuthController::class, 'showRegister'])->name('user.register');
+    Route::post('/user/register', [ClientAuthController::class, 'register'])->name('user.register.store');
+    Route::get('/user/login', [ClientAuthController::class, 'showLogin'])->name('user.login');
+    Route::post('/user/login', [ClientAuthController::class, 'login'])->name('user.login.store');
+});
+
+
+Route::middleware('auth')->group(function () {
+    Route::post('/user/logout', [ClientAuthController::class, 'logout'])->name('user.logout');
 });
