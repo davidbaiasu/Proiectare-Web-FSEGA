@@ -5,6 +5,7 @@ use App\Http\Controllers\ProductController;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\ShopController;
 use App\Http\Controllers\ClientAuthController;
+use App\Http\Controllers\CartController;
 
 // ===== ADMIN =====
 Route::middleware('guest')->group(function () {
@@ -36,4 +37,11 @@ Route::middleware('guest')->group(function () {
 
 Route::middleware('auth')->group(function () {
     Route::post('/user/logout', [ClientAuthController::class, 'logout'])->name('user.logout');
+
+    // ===== COS CUMPARATURI =====
+    Route::get('/cart', [CartController::class, 'index'])->name('user.cart.index');
+    Route::post('/cart', [CartController::class, 'add'])->name('user.cart.add');
+    Route::patch('/cart/{id}', [CartController::class, 'update'])->name('user.cart.update');
+    Route::delete('/cart/{id}', [CartController::class, 'remove'])->name('user.cart.remove');
+    Route::delete('/cart', [CartController::class, 'clear'])->name('user.cart.clear');
 });
