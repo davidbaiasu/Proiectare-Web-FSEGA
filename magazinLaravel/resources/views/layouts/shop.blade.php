@@ -11,7 +11,7 @@
         <div class="container">
             <a class="navbar-brand" href="{{ route('user.shop.categories') }}">Magazin</a>
             <div>
-                {{-- se activează după autentificare
+                
                 @auth
                     <span class="text-white me-2">{{ auth()->user()->name }}</span>
                     <form action="{{ route('user.logout') }}" method="POST" style="display:inline;">
@@ -22,7 +22,7 @@
                 @guest
                     <a href="{{ route('user.login') }}" class="btn btn-outline-light btn-sm">Login</a>
                 @endguest
-                --}}
+                
             </div>
         </div>
     </nav>
